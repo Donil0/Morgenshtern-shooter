@@ -1,0 +1,5 @@
+{
+    "name": "Morgen.Runtime",
+    "rootNamespace": "Morgen",
+    "references": ["Morgen.Core", "UnityEngine.UI"]
+}

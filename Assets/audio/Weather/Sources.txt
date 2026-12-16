@@ -1,0 +1,4 @@
+Weather audio sources
+
+- Rain Loop.wav comes from Rain.ogg by ジダネ. The source recording is in the public domain. The game loop uses an excerpt with a crossfade and level adjustment. https://commons.wikimedia.org/wiki/File:Rain.ogg
+- Thunder Roll.wav comes from Rain and thunder.ogg by Caesar. The source recording is in the public domain. The game clip uses the thunder passage with a low cut and fades. https://commons.wikimedia.org/wiki/File:Rain_and_thunder.ogg

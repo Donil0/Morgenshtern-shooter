@@ -1,0 +1,6 @@
+{
+    "name": "Morgen.Tests",
+    "references": ["Morgen.Core"],
+    "includePlatforms": ["Editor"],
+    "optionalUnityReferences": ["TestAssemblies"]
+}

@@ -1,0 +1,5 @@
+{
+    "name": "Morgen.Core",
+    "rootNamespace": "Morgen.Core",
+    "noEngineReferences": true
+}
