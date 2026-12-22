@@ -13,6 +13,7 @@ namespace Morgen
         [FormerlySerializedAs("patro"), SerializeField] private AudioSource refillSound;
         [FormerlySerializedAs("coin"), SerializeField] private AudioSource coinSound;
         [FormerlySerializedAs("morgen"), SerializeField] private AudioSource damageSound;
+        [SerializeField] private AudioSource healSound;
         [FormerlySerializedAs("zaw"), SerializeField] private Transform outerRing;
         [FormerlySerializedAs("zaw1"), SerializeField] private Transform innerRing;
         [FormerlySerializedAs("cam"), SerializeField] private Transform cameraTransform;
@@ -46,26 +47,56 @@ namespace Morgen
         }
 
         private void LateUpdate() => walk.Render(transform.position, Time.deltaTime, !round.IsOver);
-        private void OnDisable() => walk?.ResetPose();
+        private void OnDisable()
+        {
+            stick.SetKeyboard(0f, 0f, false);
+            walk?.ResetPose();
+        }
 
         private void Update()
         {
-            if (round.IsOver) motion.Tilt();
+            if (round.IsOver)
+            {
+                stick.SetKeyboard(0f, 0f, false);
+                motion.Tilt();
+            }
+            else if (!Application.isMobilePlatform)
+            {
+                float x = (Input.GetKey(KeyCode.D) ? 1f : 0f) - (Input.GetKey(KeyCode.A) ? 1f : 0f);
+                float y = (Input.GetKey(KeyCode.W) ? 1f : 0f) - (Input.GetKey(KeyCode.S) ? 1f : 0f);
+                bool shift = Input.GetKey(KeyCode.LeftShift) || Input.GetKey(KeyCode.RightShift);
+                stick.SetKeyboard(x, y, shift);
+            }
             visuals.Render(round.Phase);
         }
 
         private void OnTriggerEnter(Collider other)
         {
-            if (other.gameObject.tag != Tags.Enemy) return;
+            if (other.GetComponentInParent<EnemyFollower>() == null && other.gameObject.tag != Tags.Enemy) return;
             round.TakeDamage();
             damageSound.Play();
         }
 
         private void OnCollisionEnter(Collision collision)
         {
-            switch (collision.gameObject.tag)
+            var other = collision.gameObject;
+            bool isMedkit = other.TryGetComponent<MedkitPickup>(out _);
+            if (!isMedkit && !other.TryGetComponent<Collectible>(out _)) return;
+
+            var kind = PickupClassifier.Classify(
+                other.name,
+                other.tag,
+                isMedkit,
+                freezePrefab != null ? freezePrefab.name : "time",
+                refillPrefab != null ? refillPrefab.name : "pula");
+
+            switch (kind)
             {
-                case Tags.Freeze:
+                case PickupKind.Medkit:
+                    round.Heal();
+                    if (healSound != null) healSound.Play();
+                    break;
+                case PickupKind.Freeze:
                     Invoke(nameof(RespawnFreeze), 30f);
                     if (round.Phase == TimePhase.Normal)
                     {
@@ -73,12 +104,12 @@ namespace Morgen
                         Invoke(nameof(BeginExpansion), 2f);
                     }
                     break;
-                case Tags.Refill:
+                case PickupKind.Refill:
                     round.Refill();
                     refillSound.Play();
                     Invoke(nameof(RespawnRefill), 10f);
                     break;
-                case Tags.Coin:
+                case PickupKind.Coin:
                     round.CollectCoin();
                     coinSound.Play();
                     break;

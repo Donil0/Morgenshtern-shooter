@@ -85,5 +85,29 @@ namespace Morgen.Tests
             for (int i = 0; i < 60; i++) gait.Advance(.02f, 0, 6, 0, true, 1.8f, 2.2f);
             Assert.AreEqual(1, gait.Run);
         }
+
+        [Test]
+        public void KeyboardAndTouchCoexistWithoutOverwritingEachOther()
+        {
+            stick.Sample(0, 90);
+            stick.Sprinting = true;
+            stick.SetKeyboard(0, 0, false);
+            Assert.AreEqual(1f, stick.Y, 0.0001f);
+            Assert.IsTrue(stick.Sprinting);
+
+            stick.Sample(0, 0);
+            stick.Sprinting = false;
+            stick.SetKeyboard(1, 1, true);
+            Step(60);
+            float speed = MathF.Sqrt(motor.Forward * motor.Forward + motor.Lateral * motor.Lateral);
+            Assert.AreEqual(7.5f, speed, 0.0001f);
+            Assert.AreEqual(motor.Lateral, motor.Forward, 0.0001f);
+
+            stick.SetKeyboard(0, 0, false);
+            Step(60);
+            Assert.AreEqual(0f, motor.Forward, 0.0001f);
+            Assert.AreEqual(0f, motor.Lateral, 0.0001f);
+            Assert.IsFalse(stick.Sprinting);
+        }
     }
 }

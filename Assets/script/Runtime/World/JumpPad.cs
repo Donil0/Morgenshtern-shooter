@@ -18,7 +18,7 @@ namespace Morgen
 
         private void OnTriggerEnter(Collider other)
         {
-            if (other.gameObject.tag != Tags.Player) return;
+            if (other.GetComponentInParent<PlayerController>() == null && other.gameObject.tag != Tags.Player) return;
             var direction = new Vector3(Random.Range(-1f, 1f), 2, Random.Range(-1f, 1f));
             player.GetComponent<Rigidbody>().AddForce(direction * 12f, ForceMode.Impulse);
         }

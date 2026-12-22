@@ -97,6 +97,8 @@ MonoBehaviour:
   m_Name: 
   m_EditorClassIdentifier: 
   x: {fileID: 7523790897676005568, guid: fb7eda74f4abede4398e9952999c36e3, type: 3}
+  medkitPrefab: {fileID: 8142503917264018201, guid: a05f7ac5ce5c4c92b2e8068e3d2129ff, type: 3}
+  medkitDropChance: 0.05
 --- !u!195 &2753134460239157390
 NavMeshAgent:
   m_ObjectHideFlags: 0

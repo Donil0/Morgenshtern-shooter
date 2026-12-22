@@ -8,6 +8,8 @@ namespace Morgen
     public sealed class EnemyFollower : MonoBehaviour
     {
         [FormerlySerializedAs("x"), SerializeField] private GameObject coinPrefab;
+        [SerializeField] private GameObject medkitPrefab;
+        [SerializeField, Range(0f, 1f)] private float medkitDropChance = RoundState.MedkitDropChance;
 
         private NavMeshAgent agent;
         private Transform player;
@@ -38,13 +40,25 @@ namespace Morgen
         {
             healthBar.localScale -= new Vector3(0.2f, 0, 0);
             if (healthBar.localScale.x >= 0) return;
-            PickupSpawner.Spawn(reward != null ? reward : coinPrefab, point);
+
+            var coin = reward != null ? reward : coinPrefab;
+            if (medkitPrefab != null && RoundState.ShouldDropMedkit(Random.value, medkitDropChance))
+            {
+                var offset = transform.right * 0.4f;
+                PickupSpawner.Spawn(coin, point - offset);
+                PickupSpawner.Spawn(medkitPrefab, point + offset);
+            }
+            else
+            {
+                PickupSpawner.Spawn(coin, point);
+            }
             Destroy(gameObject);
         }
 
         private void OnTriggerEnter(Collider other)
         {
-            if (other.gameObject.tag == Tags.Player) Destroy(gameObject);
+            if (other.GetComponentInParent<PlayerController>() != null || other.gameObject.tag == Tags.Player)
+                Destroy(gameObject);
         }
     }
 }

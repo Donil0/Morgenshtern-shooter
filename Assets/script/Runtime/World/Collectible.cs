@@ -6,7 +6,9 @@ namespace Morgen
     {
         private void OnCollisionEnter(Collision collision)
         {
-            if (collision.gameObject.tag == Tags.Player) Destroy(gameObject);
+            if (collision.gameObject.GetComponentInParent<PlayerController>() != null
+                || collision.gameObject.tag == Tags.Player)
+                Destroy(gameObject);
         }
     }
 }
